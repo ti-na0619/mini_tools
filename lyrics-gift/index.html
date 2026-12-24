@@ -48,7 +48,7 @@ main{max-width:1100px;margin:auto;padding:24px max(16px,4vw) 48px;display:grid;g
 </section>
 
 <style>
-.tabs{display:flex;gap:6px}.tabs button{flex:1;background:var(--deep);border-radius:12px 12px 0 0}.tabs [aria-selected=true]{background:#fff;color:var(--ink)}
+.tabs{display:flex;gap:6px}.tabs button{flex-direction:column;line-height:1.35}.tabs small{opacity:1;font-size:14px}.tabs button{flex:1;background:var(--deep);border-radius:12px 12px 0 0}.tabs [aria-selected=true]{background:#fff;color:var(--ink)}
 .card{background:#fff;color:var(--ink);padding:22px 18px;border-radius:0 0 16px 16px;display:grid;gap:16px}
 input,textarea{font:inherit;padding:8px 10px;border:2px solid #d9bfc0;border-radius:10px;background:#fff;color:var(--ink);width:100%}
 textarea{resize:vertical;display:block}label{display:grid;gap:4px;font-weight:400}small{font-size:16px;opacity:.75;font-weight:400}
@@ -71,7 +71,7 @@ li button{min-height:44px;padding:4px 14px}
 #host{margin-top:20px}#host .card{border-radius:16px}
 </style>
 <section>
-<div class="tabs" role="tablist"><button id="t-write" role="tab" aria-controls="write">寫信</button><button id="t-inbox" role="tab" aria-controls="inbox">收信</button></div>
+<div class="tabs" role="tablist"><button id="t-write" role="tab" aria-controls="write">寫信</button><button id="t-inbox" role="tab" aria-controls="inbox">收信<small id="soon">未開放</small></button></div>
 <div class="card" id="write" role="tabpanel">
 <p id="closed" class="msg"></p>
 <form id="form">
@@ -314,7 +314,7 @@ const render=()=>{
  drawTree();const n=qs.length,L=st.locked;
  $('count').textContent=!gotQ&&!L?(settled?'寫一封信給聖誕老人吧':'正在讀取信件'):L?`${n} 封信都到齊了，快去收信`:n?`聖誕老人已經收到 ${n} 封信`:'信箱還是空的，來寄第一封信吧';
  $('form').hidden=L;$('closed').textContent=L?'寄信時間已經截止，到「收信」看看你抽到誰的信。':'';if(L)$('codebox').hidden=true;
- $('wait').hidden=L;$('pick').hidden=!L;$('offline').hidden=!!CFG||gotQ||!settled;
+ $('wait').hidden=$('soon').hidden=L;$('pick').hidden=!L;$('offline').hidden=!!CFG||gotQ||!settled;
  $('host').hidden=!owner;$('lock').hidden=L;$('afterlock').hidden=!L;$('import').hidden=L||!!CFG;
  $('lock').textContent=`大家都寄信了，開放抽信（共 ${n} 封）`;$('lock').disabled=n<2;
  $('list').replaceChildren(...qs.map((x,i)=>{if(L)return li(`${i+1}. ${x.name}`);const b=document.createElement('button');b.className='alt';b.textContent='移除';twice(b,()=>save(()=>db.doc('questions/'+x.id).delete()));return li(`${i+1}. ${x.name}`,b)}));
