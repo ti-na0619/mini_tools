@@ -1,0 +1,60 @@
+{
+  "rules": {
+    "host": {
+      ".read": "auth != null",
+      ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+    },
+    "round": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('host').val() === auth.uid"
+    },
+    "names": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (root.child('host').val() === auth.uid || ($id === auth.uid && root.child('round/locked').val() !== true))",
+        ".validate": "newData.hasChildren(['name', 'at'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "letters": {
+      ".read": "auth != null && (root.child('host').val() === auth.uid || root.child('round/locked').val() === true)",
+      "$id": {
+        ".read": "auth != null && $id === auth.uid",
+        ".write": "auth != null && (root.child('host').val() === auth.uid || ($id === auth.uid && root.child('round/locked').val() !== true))",
+        ".validate": "newData.hasChildren(['name', 'title', 'lyric', 'at'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "artist": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "lyric": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "link": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "clip": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

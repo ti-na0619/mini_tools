@@ -99,7 +99,7 @@ li button{min-height:44px;padding:4px 14px}
 </div>
 
 <div id="host" hidden><div class="card">
-<h2>主辦人工具</h2><p>信件存在這個瀏覽器裡，請全程用同一台裝置，也不要清除瀏覽資料。</p>
+<h2>主辦人工具</h2><p id="hostnote">信件存在這個瀏覽器裡，請全程用同一台裝置，也不要清除瀏覽資料。</p>
 <ul id="list"></ul>
 <button id="lock"></button>
 <div id="afterlock" class="code" hidden><p>已經開放抽信，請通知大家回來收信。把開信連結貼到群組，大家點開就能收信。</p><button id="copyall">複製開信連結</button><button id="unlock" class="alt">重新開放寄信</button><p>重新開放會取消這次的抽信結果。</p></div>
@@ -169,6 +169,7 @@ li button{min-height:44px;padding:4px 14px}
 </div>
 <button id="close" class="plain">收好這封信</button>
 </div></div>
+<script src="firebase-config.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),F=['name','title','artist','lyric','link'];
@@ -182,7 +183,27 @@ const store=(()=>{const D=ls.get('lyric-box')||{},L=[];
  const snap=p=>({id:p.split('/')[1],exists:p in D,data:()=>D[p]}),list=c=>({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(snap)});
  const put=()=>{localStorage.setItem('lyric-box',JSON.stringify(D));L.forEach(f=>f())},on=(f,g)=>{L.push(()=>f(g()));f(g())};
  return{doc:p=>({set:async v=>{D[p]=v;put()},delete:async()=>{delete D[p];put()},onSnapshot:f=>on(f,()=>snap(p))}),collection:c=>({onSnapshot:f=>on(f,()=>list(c))})}})();
-const use=async n=>!host?null:n==='db'?store:n==='user'?{isOwner:async()=>true}:null;
+/* 填了 firebase-config.js 就改用線上信箱：寫信直接寄到，不用代碼。規則在 firebase-rules.json */
+const CFG=window.FIREBASE_CONFIG||null;let uid=null;
+const script=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});
+const online=CFG&&(async()=>{
+ if(!window.firebase)for(const m of['app','auth','database'])await script(`https://www.gstatic.com/firebasejs/13.5.1/firebase-${m}-compat.js`);
+ firebase.initializeApp(CFG);uid=(await firebase.auth().signInAnonymously()).user.uid;
+ const D=firebase.database(),val=async p=>(await D.ref(p).once('value')).val();
+ let h=await val('host');
+ /* 第一台打開 ?host 的裝置成為主辦人 */
+ if(host&&!h){await D.ref('host').set(uid).catch(()=>{});h=await val('host')}
+ const boss=h===uid,snap=(id,v)=>({id,exists:v!=null,data:()=>v});
+ const put=(id,v)=>D.ref().update({['letters/'+id]:v,['names/'+id]:v&&{name:v.name,at:v.at}});
+ return{boss,doc:p=>{const[c,id]=p.split('/');return c==='questions'?{set:v=>put(id,v),delete:()=>put(id,null)}:{set:v=>D.ref('round').set(v),onSnapshot:(f,e)=>D.ref('round').on('value',s=>f(snap(id,s.val())),e)}},
+  /* 抽信前只看得到名字，開放後才讀得到信；主辦人看得到全部 */
+  collection:()=>({onSnapshot:(f,e)=>{let names=null,full={},on=false;const L=D.ref('letters');
+   const emit=()=>{if(names)f({docs:Object.keys(names).map(k=>snap(k,full[k]||names[k]))})};
+   const open=y=>{if(y===on)return;on=y;if(y)L.on('value',s=>{full=s.val()||{};emit()},e);else{L.off();full={};emit()}};
+   D.ref('names').on('value',s=>{names=s.val()||{};emit()},e);
+   if(boss)open(true);else D.ref('round/locked').on('value',s=>open(s.val()===true),e)}})};
+})();
+const use=async n=>{if(CFG){if(n==='assets')return null;const x=await online;return n==='db'?x:n==='user'?{isOwner:async()=>x.boss}:null}return!host?null:n==='db'?store:n==='user'?{isOwner:async()=>true}:null};
 let db=null,assets=null,qs=[],st={locked:false,draws:{}},gotQ=false,gotS=false,settled=false,owner=false,who=null,busy=false,clip='',reading=null;
 
 /* 分頁 */
@@ -211,13 +232,14 @@ fill(ls.get('lyric-draft')||mine);links();
 const label=()=>{$('send').textContent=mine?'重新寄出這封信':'投入信箱';$('hasclip').hidden=!clip};label();
 $('form').oninput=e=>{if(e.target.type==='file')return;ls.set('lyric-draft',read());links()};
 $('noclip').onclick=()=>{clip='';$('f-clip').value='';label()};
-const ready=use('db').then(x=>db=x);
+const ready=use('db').then(x=>db=x);ready.catch(()=>{$('count').textContent='連不上信箱，請檢查網路後重新整理'});
 $('form').onsubmit=async e=>{e.preventDefault();
  const d=read(),m=$('putmsg');$('codebox').hidden=true;
  if(st.locked){m.textContent='寄信時間已經截止了。';return}
  if(!d.name||!d.title||!d.artist||!d.lyric){m.textContent='名字、歌名、歌手和歌詞都要填。';return}
  if(d.link){const u=url(d.link);if(!u){m.textContent='連結看起來不完整，請貼上 https:// 開頭的網址。';return}d.link=u}
- const id=mine?.id||newId();
+ if(CFG){$('send').disabled=true;await limit(ready,10000).catch(()=>{});$('send').disabled=false;if(!uid||!gotQ){m.textContent='還沒連上信箱，請檢查網路後再按一次。';return}}
+ const id=CFG?uid:mine?.id||newId();
  if(qs.some(q=>q.id!==id&&same(q.name,d.name))){m.textContent='已經有人用這個名字了，請換一個。';return}
  $('send').disabled=true;
  const f=$('f-clip').files[0];
@@ -225,6 +247,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
  m.textContent='正在封好信封';
  const doc={...d,clip,at:mine?.at||Date.now()};let ok=false;
  try{const x=await limit(ready,10000);if(x){await limit(x.doc('questions/'+id).set(doc),10000);ok=true}}catch{}
+ if(CFG&&!ok){m.textContent='信沒有寄出去，請檢查網路後再按一次。';$('send').disabled=false;return}
  mine={id,...doc};ls.set('lyric-mine',mine);ls.set('lyric-draft',null);label();$('send').disabled=false;m.textContent=ok?'信已經寄出。開放抽信前，都可以修改再寄一次。':'';
  if(!ok){$('codeout').value=enc('XMAS1.',mine);$('codebox').hidden=false}
  $('donemsg').textContent=ok?'信投進信箱了！':'信封好了，還要把代碼傳給主辦人';
@@ -247,18 +270,18 @@ const render=()=>{
  drawTree();const n=qs.length,L=st.locked;
  $('count').textContent=!gotQ&&!L?(settled?'寫一封信給聖誕老人吧':'正在讀取信件'):L?`${n} 封信都到齊了，快去收信`:n?`聖誕老人已經收到 ${n} 封信`:'信箱還是空的，來寄第一封信吧';
  $('form').hidden=L;$('closed').textContent=L?'寄信時間已經截止，到「收信」看看你抽到誰的信。':'';if(L)$('codebox').hidden=true;
- $('wait').hidden=L;$('pick').hidden=!L;$('offline').hidden=gotQ||!settled;
+ $('wait').hidden=L;$('pick').hidden=!L;$('offline').hidden=!!CFG||gotQ||!settled;
  const ppl=qs.filter(q=>st.draws[q.id]);
  if(!ppl.some(q=>q.id===who))who=ppl.some(q=>q.id===mine?.id)?mine.id:null;
  $('who').replaceChildren(...ppl.map(x=>{const b=document.createElement('button');b.textContent=x.name;b.setAttribute('aria-pressed',x.id===who);b.onclick=()=>{who=x.id;render()};return b}));$('go').disabled=!who;
- $('host').hidden=!owner;$('lock').hidden=L;$('afterlock').hidden=!L;$('import').hidden=L;
+ $('host').hidden=!owner;$('lock').hidden=L;$('afterlock').hidden=!L;$('import').hidden=L||!!CFG;
  $('lock').textContent=`大家都寄信了，開放抽信（共 ${n} 封）`;$('lock').disabled=n<2;
  $('list').replaceChildren(...qs.map((x,i)=>{if(L)return li(`${i+1}. ${x.name}`);const b=document.createElement('button');b.className='alt';b.textContent='移除';twice(b,()=>save(()=>db.doc('questions/'+x.id).delete()));return li(`${i+1}. ${x.name}`,b)}));
 };
 
 /* 收信 */
 $('go').onclick=async()=>{const to=qs.find(q=>q.id===who),q=qs.find(x=>x.id===st.draws[who]);
- if(!q){$('inmsg').textContent='找不到這封信，請問一下主辦人。';return}
+ if(!q||!q.lyric){$('inmsg').textContent='找不到這封信，請問一下主辦人。';return}
  $('inmsg').textContent='';const run=reading={to,q};
  $('got').hidden=true;$('tip').hidden=false;$('turn').textContent=`${to.name}，你的信飛來了`;$('sky').className='sky fly';$('sky').hidden=false;
  if(!calm())await wait(2800);if(reading!==run)return;
@@ -284,7 +307,7 @@ twice($('lock'),()=>{const a=qs.map(q=>q.id);if(a.length<2)return;
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  save(()=>db.doc('game/round').set({locked:true,draws:Object.fromEntries(a.map((x,i)=>[x,a[(i+1)%a.length]]))}))});
 twice($('unlock'),()=>save(()=>db.doc('game/round').set({locked:false,draws:{}})));
-$('copyall').onclick=()=>copy($('copyall'),location.origin+location.pathname+'#'+enc('XMAS2.',{q:qs,d:st.draws}));
+$('copyall').onclick=()=>copy($('copyall'),location.origin+location.pathname+'#'+(CFG?'inbox':enc('XMAS2.',{q:qs,d:st.draws})));
 $('imp').onclick=async()=>{const found=[...$('f-codes').value.matchAll(/XMAS1\.([\w-]+)/g)];let n=0,bad=0;const seen=[...qs];
  if(!found.length){$('hostmsg').textContent='找不到信件代碼，請貼上 XMAS1. 開頭的文字。';return}
  for(const f of found){let o;try{o=dec(f[1])}catch{bad++;continue}
@@ -294,11 +317,12 @@ $('imp').onclick=async()=>{const found=[...$('f-codes').value.matchAll(/XMAS1\.(
  $('f-codes').value='';$('hostmsg').textContent=`投進了 ${n} 封信`+(bad?`，有 ${bad} 封沒投進（名字重複或代碼不完整）`:'')+'。'};
 
 /* 同步 */
-const saved=host?null:ls.get('lyric-open');if(saved)try{qs=saved.q.map(x=>clean(String(x.id),x));st={locked:true,draws:saved.d}}catch{}
+const saved=host||CFG?null:ls.get('lyric-open');if(saved)try{qs=saved.q.map(x=>clean(String(x.id),x));st={locked:true,draws:saved.d}}catch{}
+if(CFG){$('hostnote').textContent='只有這台裝置能開放抽信，請不要清除瀏覽資料。';$('copyall').textContent='複製收信連結';$('hostmsg').textContent=''}
 render();
-if(!host&&location.hash.startsWith('#XMAS2.')){openCode(location.hash);location.hash='inbox'}
-setTimeout(()=>{settled=true;render()},10000);
-use('user').then(async u=>{owner=(await u?.isOwner())??false;render()}).catch(()=>{});
+if(!CFG&&!host&&location.hash.startsWith('#XMAS2.')){openCode(location.hash);location.hash='inbox'}
+setTimeout(()=>{settled=true;if(!CFG)render()},10000);
+use('user').then(async u=>{owner=(await u?.isOwner())??false;if(CFG&&host&&!owner)$('inmsg').textContent='主辦人已經是另一台裝置了，請用那台操作。';render()}).catch(()=>{});
 use('assets').then(a=>{assets=a;$('clipbox').hidden=!a});
 ready.then(x=>{settled=true;render();if(!x)return;
  const err=()=>{$('inmsg').textContent=$('hostmsg').textContent='讀取信箱時出錯，請重新整理。'};
