@@ -122,7 +122,7 @@ li button{min-height:44px;padding:4px 14px}
 <style>
 .sky{position:fixed;inset:0;z-index:9;overflow:hidden auto;overscroll-behavior:contain;background:#0e4530;color:#fff;animation:fade .4s}
 .far{position:fixed;left:0;bottom:0;width:100%;height:34%}
-.snow{position:fixed;inset:-300px 0 0;background:radial-gradient(circle,#fff 2px,transparent 2.6px) 0 0/90px 100px,radial-gradient(circle,#ffffffa0 1.5px,transparent 2px) 40px 30px/75px 60px;animation:fall 9s linear infinite;pointer-events:none}
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .scene{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px}
 .scene h2{text-align:center}
 .tip{background:var(--gold);color:var(--ink);font-weight:400;padding:6px 18px;border-radius:99px}
@@ -131,6 +131,13 @@ li button{min-height:44px;padding:4px 14px}
 .inside{background:#c99d6e;border-radius:4px}
 .paper{background:#fff;inset:8px 14px!important;width:auto!important;height:auto!important;border-radius:4px;transition:transform .7s .4s;z-index:1}
 .front{z-index:2}.flap{transform-origin:top;transition:transform .5s;z-index:3}
+/* 引導點信封的手指 */
+.path{position:relative}.touch{display:none;position:absolute;left:50%;top:56%;z-index:4;pointer-events:none}.ready .touch{display:block}
+.touch i{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #2b111466;opacity:0;animation:ring 1.5s .3s ease-out infinite}.touch i+i{animation-delay:.55s}
+.touch svg{position:absolute;left:-26px;top:-2px;width:72px;height:81px;filter:drop-shadow(0 4px 3px #0006);transform-origin:40% 0;animation:tap 1.5s ease-in-out infinite}
+.ready .tip{cursor:pointer;font-size:20px;padding:10px 24px}.ready .plain{visibility:hidden}
+@keyframes ring{0%{opacity:.95;transform:scale(.35)}70%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes tap{0%,45%,100%{transform:translate(12px,14px)}20%{transform:scale(.88)}}
 /* 信紙從信封抽出來後放大，蓋住信封 */
 .open .path{position:fixed;left:50%;top:calc(50% - 135px);transform:translateX(-50%);opacity:0;animation:leave 1.6s}
 .open .seal{opacity:0;transition:opacity .1s .2s}
@@ -140,6 +147,7 @@ li button{min-height:44px;padding:4px 14px}
 @keyframes pull{0%{opacity:0;transform:translateY(-20px) scale(.35)}20%{opacity:1}}
 .got .letter{line-height:1.75;background:#fffaf5}.got .lyric{font-size:clamp(24px,6vw,32px);line-height:1.5;font-weight:400;white-space:pre-wrap;margin:10px 0;color:var(--deep)}
 .got video{width:100%;max-height:46vh;background:#000;border-radius:10px;display:block;margin:0 0 14px}.got .btn{width:100%}#g-yt{margin:0 0 14px}#g-yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.scrib{display:inline-block;width:86px;height:32px;vertical-align:middle;margin:-4px 2px}.scrib path{fill:none;stroke:#2b1114;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .santa{text-align:center;font-weight:400;background:var(--gold);color:var(--ink);padding:12px;border-radius:12px}
 .plain{background:var(--deep);align-self:center}
 .ready .path{animation:bob 2.4s ease-in-out infinite}
@@ -160,13 +168,12 @@ li button{min-height:44px;padding:4px 14px}
 @keyframes post{0%,32%{transform:translateY(60px) rotate(-7deg) scale(.68);opacity:0;animation-timing-function:ease-out}46%{transform:translateY(145px) scale(.61);opacity:1}55%{transform:translateY(145px) scale(.61);opacity:1;animation-timing-function:cubic-bezier(.5,0,.7,1)}72%,100%{transform:translateY(230px) scale(.61);opacity:1}}
 @keyframes gulp{35%{transform:scale(1.03,.97)}70%{transform:scale(.985,1.02)}}
 @keyframes fade{from{opacity:0}}
-@keyframes fall{to{transform:translateY(300px)}}
 @keyframes bob{50%{transform:translateY(-10px) rotate(1.5deg)}}
 @keyframes up{from{opacity:0;transform:translateY(30px)}}
 @keyframes gox{0%{transform:translateX(38vw)}30%{transform:translateX(-32vw)}62%{transform:translateX(24vw)}85%{transform:translateX(-4vw)}100%{transform:none}}
 @keyframes goy{0%{transform:translateY(16vh) scale(.02) rotate(-20deg)}30%{transform:translateY(-22vh) scale(.12) rotate(24deg)}62%{transform:translateY(-10vh) scale(.42) rotate(-20deg)}85%{transform:translateY(3vh) scale(1.12) rotate(5deg)}100%{transform:none}}
 </style>
-<div class="sky" id="posting" role="dialog" aria-label="信投進信箱" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
+<div class="sky" id="posting" role="dialog" aria-label="信投進信箱" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><canvas class="snow" aria-hidden="true"></canvas><div class="scene">
 <div class="post" aria-hidden="true"><div class="cam">
 <svg class="box" viewBox="0 0 280 380"><defs><linearGradient id="pb"><stop offset="0" stop-color="#a50d18"/><stop offset=".12" stop-color="#d3121f"/><stop offset=".3" stop-color="#ee2a35"/><stop offset=".72" stop-color="#dc1622"/><stop offset=".9" stop-color="#b80f1b"/><stop offset="1" stop-color="#8c0a14"/></linearGradient><linearGradient id="pk"><stop offset="0" stop-color="#15181b"/><stop offset=".3" stop-color="#454b50"/><stop offset=".75" stop-color="#23282c"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="pm" x2="0" y2="1"><stop offset="0" stop-color="#8e9498"/><stop offset=".5" stop-color="#d9dde0"/><stop offset="1" stop-color="#a4aaae"/></linearGradient></defs>
 <ellipse cx="140" cy="360" rx="116" ry="16" fill="#e8f3ee"/>
@@ -189,14 +196,14 @@ li button{min-height:44px;padding:4px 14px}
 <div class="done scene" style="padding:0;min-height:0"><p class="santa" id="donemsg"></p><button id="posted">完成</button></div>
 </div></div>
 
-<div class="sky" id="sky" role="dialog" aria-label="收到的信" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
+<div class="sky" id="sky" role="dialog" aria-label="收到的信" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><canvas class="snow" aria-hidden="true"></canvas><div class="scene">
 <h2 id="turn" role="status"></h2>
-<div class="path"><button class="env" id="env" aria-label="打開信封"><span class="inside"></span><span class="paper"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><g class="seal"><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></g></svg></button></div>
+<div class="path"><button class="env" id="env" aria-label="打開信封"><span class="inside"></span><span class="paper"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><g class="seal"><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></g></svg></button><span class="touch" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 64 72"><path d="M24 40V12a6 6 0 0 1 12 0v18l14 3q8 2 7 10l-2 13q-1 6-5 10v4H26v-4L9 47q-3-4 1-7t8 0z" fill="#fff" stroke="#2b1114" stroke-width="3.500" stroke-linejoin="round"/><path d="M36 30v9M45 33v7" stroke="#2b1114" stroke-width="3" stroke-linecap="round"/></svg></span></div>
 <p class="tip" id="tip">點一下信封打開</p>
 <div class="got" id="got" hidden>
 <div class="letter"><video id="g-clip" controls playsinline hidden></video>
 <div id="g-yt" hidden></div>
-<p>親愛的聖誕老人：</p><p>我是 <b id="g-name"></b>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
+<p>親愛的聖誕老人：</p><p>我是 <svg class="scrib" viewBox="0 0 102 38" role="img" aria-label="名字被塗掉了"><path d="M4 20C14 4 17 3 13 30S30 2 27 6 24 36 32 26 44 1 41 9 37 37 48 25 60 2 56 8 52 36 63 27 76 2 71 9 68 36 80 24 92 5 87 10 86 34 97 18M3 13C30 7 60 18 98 11M2 26C34 31 66 19 99 28"/></svg>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
 <a class="btn" id="g-link" target="_blank" rel="noopener"></a></div>
 <p class="santa" id="santa"></p>
 <button id="keep" type="button" class="alt">儲存這封信</button>
@@ -336,23 +343,24 @@ $('pick').onsubmit=async e=>{e.preventDefault();if($('pick').classList.contains(
  if(!calm())await wait(2800);if(reading!==run)return;
  $('sky').className='sky ready';$('turn').textContent=`${to.name}，你收到一封信`;$('env').focus({preventScroll:true})};
 $('env').onclick=()=>{if(!reading||!$('sky').classList.contains('ready'))return;const{to,q}=reading;
- $('g-name').textContent=q.name;$('g-title').textContent=q.title;$('g-artist').textContent=q.artist?`、歌手 ${q.artist} `:'';$('g-lyric').textContent=q.lyric;
+ $('g-title').textContent=q.title;$('g-artist').textContent=q.artist?`、歌手 ${q.artist} `:'';$('g-lyric').textContent=q.lyric;
  const u=url(q.link),v=$('g-clip');$('g-link').href=u||'https://www.youtube.com/results?search_query='+encodeURIComponent(q.title+' '+q.artist);$('g-link').textContent=u?'播放這首歌':'到 YouTube 找這首歌';
  const y=ytId(u),box=$('g-yt');box.replaceChildren();box.hidden=!y;
  if(y){const f=document.createElement('iframe');f.title='歌曲影片';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=`https://www.youtube-nocookie.com/embed/${y.v}?autoplay=1&playsinline=1&rel=0&start=${y.t}`;box.append(f);$('g-link').textContent='改到 YouTube 播放'}
  v.hidden=!q.clip;if(q.clip){v.onerror=()=>v.hidden=true;v.src='/_blob/'+q.clip;v.play().catch(()=>{})}
- $('santa').textContent=`你是 ${q.name} 的聖誕老人，請照線索準備禮物`;
+ $('santa').textContent='你是這封信的聖誕老人，請照線索準備禮物';
  $('turn').textContent=`${to.name} 收到的信`;$('tip').hidden=true;$('got').hidden=false;$('sky').className='sky open'};
 /* 把信畫成圖片，讓大家存起來 */
+const scrib=new Path2D(document.querySelector('.scrib path').getAttribute('d'));
 const letterImage=async({to,q})=>{
  const y=ytId(url(q.link)),link=y?'youtu.be/'+y.v:url(q.link).replace(/^https:\/\//,'').slice(0,90);
  const I='#2b1114',R='#8a1322',L=72,W=1080,IW=W-2*(60+20+48),X=128;
- const rows=[[['親愛的聖誕老人：',I]],[['我是 ',I],[q.name,R],['，我想要的禮物線索就在《',I],[q.title,R],['》'+(q.artist?`、歌手 ${q.artist} `:'')+'的歌詞裡：',I]]];
+ const rows=[[['親愛的聖誕老人：',I]],[['我是 ',I],['\uE000',I],['，我想要的禮物線索就在《',I],[q.title,R],['》'+(q.artist?`、歌手 ${q.artist} `:'')+'的歌詞裡：',I]]];
  const c=document.createElement('canvas'),x=c.getContext('2d'),font=z=>`${z}px "Cubic 11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
- await Promise.all([48,60].map(z=>document.fonts.load(font(z),q.name+q.title+q.artist+q.lyric+to.name+'聖誕'))).catch(()=>{});
+ await Promise.all([48,60].map(z=>document.fonts.load(font(z),q.title+q.artist+q.lyric+to.name+'聖誕'))).catch(()=>{});
  /* 依寬度換行，標點不放行首 */
- const wrap=(seg,z)=>{x.font=font(z);const out=[[]];let w=0;for(const[t,col]of seg)for(const ch of t){if(ch==='\n'){out.push([]);w=0;continue}const a=x.measureText(ch).width;if(w+a>IW&&!'，。：、》！？'.includes(ch)){out.push([]);w=0;if(ch===' ')continue}out[out.length-1].push([ch,col,w]);w+=a}return out};
- const body=rows.flatMap(s=>wrap(s,48)),lyr=wrap([[q.lyric,R]],60),lk=link?wrap([['歌曲：'+link,I]],36):[],san=wrap([[`${to.name} 是 ${q.name} 的聖誕老人`,I]],44);
+ const wrap=(seg,z)=>{x.font=font(z);const out=[[]];let w=0;for(const[t,col]of seg)for(const ch of t){if(ch==='\n'){out.push([]);w=0;continue}const a=ch==='\uE000'?150:x.measureText(ch).width;if(w+a>IW&&!'，。：、》！？'.includes(ch)){out.push([]);w=0;if(ch===' ')continue}out[out.length-1].push([ch,col,w]);w+=a}return out};
+ const body=rows.flatMap(s=>wrap(s,48)),lyr=wrap([[q.lyric,R]],60),lk=link?wrap([['歌曲：'+link,I]],36):[],san=wrap([[`${to.name} 是這封信的聖誕老人`,I]],44);
  const h=150+body.length*L+30+lyr.length*92+(lk.length?24+lk.length*56:0)+50,top=190,H=top+h+50+(san.length*64+50)+90;
  c.width=W;c.height=H;
  x.fillStyle='#0e4530';x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.55)';for(let n=0;n<90;n++){x.beginPath();x.arc((n*397)%W,(n*613)%H,n%3+2.5,0,7);x.fill()}
@@ -361,7 +369,7 @@ const letterImage=async({to,q})=>{
  for(let k=0,u=60-h;u<W;u+=34,k++){x.fillStyle=['#b01f2e','#fff','#14593f','#fff'][k%4];x.beginPath();x.moveTo(u,top+h);x.lineTo(u+34,top+h);x.lineTo(u+34+h,top);x.lineTo(u+h,top);x.fill()}
  x.restore();x.fillStyle='#fffaf5';x.fillRect(80,top+20,W-160,h-40);
  let Y=top+100;
- const lines=(ls,z,lh)=>{x.font=font(z);for(const l of ls){for(const[ch,col,w]of l){x.fillStyle=col;x.fillText(ch,X+w,Y)}Y+=lh}};
+ const lines=(ls,z,lh)=>{x.font=font(z);for(const l of ls){for(const[ch,col,w]of l){if(ch==='\uE000'){x.save();x.translate(X+w+4,Y-27);x.scale(1.4,1.4);x.strokeStyle=I;x.lineWidth=5;x.lineCap=x.lineJoin='round';x.stroke(scrib);x.restore();continue}x.fillStyle=col;x.fillText(ch,X+w,Y)}Y+=lh}};
  lines(body,48,L);Y+=36;lines(lyr,60,92);if(lk.length){Y+=14;lines(lk,36,56)}
  const sy=top+h+50;x.fillStyle='#ffd166';x.fillRect(60,sy,W-120,san.length*64+50);Y=sy+57;lines(san,44,64);
  return c};
@@ -374,6 +382,7 @@ $('keep').onclick=async()=>{if(!reading)return;const b=$('keep'),now=reading;b.d
  catch{b.textContent='沒有存成功，請再試一次'}finally{b.disabled=false}};
 $('keepshare').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')$('keepmsg').textContent='這裡不能分享，請長按圖片儲存'});
 $('keepclose').onclick=()=>{$('keepbox').hidden=true;$('keep').textContent='儲存這封信'};
+$('tip').onclick=()=>$('env').click();
 $('close').onclick=()=>{$('pick').classList.remove('signed');$('f-sign').value='';reading=null;$('g-yt').replaceChildren();const v=$('g-clip');v.pause();v.onerror=null;v.removeAttribute('src');v.load();$('sky').hidden=true};
 const openCode=t=>{const m=t.match(/XMAS2\.([\w-]+)/);try{const o=dec(m[1]);qs=o.q.map(x=>clean(String(x.id),x));st={locked:true,draws:o.d};ls.set('lyric-open',o);$('inmsg').textContent='';render()}catch{$('inmsg').textContent='開信連結不完整，請整段重新複製。'}};
 $('useopen').onclick=()=>openCode($('f-open').value);
@@ -474,6 +483,24 @@ const first=e=>{if(b.contains(e.target))return;if(on){start();sync()}};
 for(const x of['click','keydown'])addEventListener(x,first,{once:true,capture:true});
 document.addEventListener('visibilitychange',sync);new MutationObserver(sync).observe(sky,{attributes:true,attributeFilter:['hidden']});
 b.setAttribute('aria-pressed',on);
+}
+</script>
+<script>
+/* 隨機飄雪：近的大而快，遠的小而慢，風向會慢慢變 */
+{
+const still=matchMedia('(prefers-reduced-motion:reduce)'),R=Math.random;
+for(const c of document.querySelectorAll('.snow')){
+ const x=c.getContext('2d'),box=c.parentElement;let W=0,H=0,last=0,f=[],on=false;
+ const flake=y=>{const z=R()**2;return{x:R()*W,y,r:1+z*3.4,v:22+z*62+R()*16,a:.35+z*.4+R()*.2,w:6+R()*22,s:.4+R()*1.1,p:R()*7}};
+ const tick=n=>{if(box.hidden){on=false;return}
+  const d=Math.min(.05,(n-last)/1000||0),t=n/1000;last=n;
+  if(c.clientWidth!==W||c.clientHeight!==H){const q=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*q;c.height=H*q;x.setTransform(q,0,0,q,0,0);f=Array.from({length:Math.min(150,Math.round(W*H/4600))},()=>flake(R()*H))}
+  x.clearRect(0,0,W,H);x.fillStyle='#fff';const wind=Math.sin(t*.23)*12+Math.sin(t*.61)*7;
+  f.forEach((k,i)=>{k.y+=k.v*d;k.x+=wind*d*k.r*.6;if(k.y>H+8){f[i]=k=flake(-8)}if(k.x<-30)k.x=W+28;if(k.x>W+30)k.x=-28;
+   x.globalAlpha=k.a;x.beginPath();x.arc(k.x+Math.sin(t*k.s+k.p)*k.w,k.y,k.r,0,7);x.fill()});
+  if(still.matches){on=false;return}requestAnimationFrame(tick)};
+ const go=()=>{if(!on&&!box.hidden){on=true;last=0;requestAnimationFrame(tick)}};
+ new MutationObserver(go).observe(box,{attributes:true,attributeFilter:['hidden']});go()}
 }
 </script>
 </body>
