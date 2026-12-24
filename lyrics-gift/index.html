@@ -112,7 +112,7 @@ li button{min-height:44px;padding:4px 14px}
 <h2>主辦人工具</h2><p id="hostnote">信件存在這個瀏覽器裡，請全程用同一台裝置，也不要清除瀏覽資料。</p>
 <ul id="list"></ul>
 <button id="lock"></button>
-<div id="afterlock" class="code" hidden><p>已經開放抽信，請通知大家回來收信。把開信連結貼到群組，大家點開就能收信。</p><button id="copyall">複製開信連結</button><button id="unlock" class="alt">重新開放寄信</button><p>重新開放會取消這次的抽信結果。</p></div>
+<div id="afterlock" class="code" hidden><p>已經開放抽信，請通知大家回來收信。把開信連結貼到群組，大家點開就能收信。</p><button id="copyall">複製開信連結</button><button id="pairs" class="alt">公布配對</button><ul id="pairlist" hidden></ul><button id="unlock" class="alt">重新開放寄信</button><p>重新開放會取消這次的抽信結果。</p></div>
 <div id="import"><label>貼上朋友傳來的信件代碼<small>可以一次貼很多個，整段聊天訊息也可以</small><textarea id="f-codes" rows="3"></textarea></label><button id="imp" class="alt" style="margin-top:10px">幫他們投進信箱</button></div>
 <p class="msg" id="hostmsg" role="status"></p>
 </div></div>
@@ -318,7 +318,7 @@ const drawTree=()=>{const n=qs.length;let R=1;while(R*(R+1)/2<n)R++;const r=Math
 /* 畫面 */
 const li=(t,b)=>{const l=document.createElement('li'),s=document.createElement('span');s.textContent=t;l.append(s);if(b)l.append(b);return l};
 const render=()=>{
- drawTree();const n=qs.length,L=st.locked;
+ drawTree();drawPairs();const n=qs.length,L=st.locked;
  $('count').textContent=!gotQ&&!L?(settled?'寫一封信給聖誕老人吧':'正在讀取信件'):L?`${n} 封信都到齊了，快去收信`:n?`聖誕老人已經收到 ${n} 封信`:'信箱還是空的，來寄第一封信吧';
  $('form').hidden=L;$('closed').textContent=L?'寄信時間已經截止，到「收信」看看你抽到誰的信。':'';if(L)$('codebox').hidden=true;
  $('wait').hidden=$('soon').hidden=L;$('pick').hidden=!L;$('offline').hidden=!!CFG||gotQ||!settled;
@@ -326,6 +326,13 @@ const render=()=>{
  $('lock').textContent=`大家都寄信了，開放抽信（共 ${n} 封）`;$('lock').disabled=n<2;
  $('list').replaceChildren(...qs.map((x,i)=>{if(L)return li(`${i+1}. ${x.name}`);const b=document.createElement('button');b.className='alt';b.textContent='移除';twice(b,()=>save(()=>db.doc('questions/'+x.id).delete()));return li(`${i+1}. ${x.name}`,b)}));
 };
+
+/* 公布配對：只在主辦人這台顯示，再按一次收起來 */
+let showPairs=false;
+const drawPairs=()=>{if(!st.locked)showPairs=false;$('pairs').textContent=showPairs?'收起配對':'公布配對';$('pairlist').hidden=!showPairs;
+ const nm=id=>qs.find(q=>q.id===id)?.name||'（已移除）';
+ $('pairlist').replaceChildren(...(showPairs?qs.filter(q=>st.draws[q.id]).map(q=>li(`${q.name} 送給 ${nm(st.draws[q.id])}`)):[]))};
+let sure=0;$('pairs').onclick=()=>{if(!owner)return;if(!showPairs&&Date.now()-sure>3500){sure=Date.now();$('pairs').textContent='會看到所有人的配對，再按一次';setTimeout(()=>{if(!showPairs)$('pairs').textContent='公布配對'},3500);return}sure=0;showPairs=!showPairs;drawPairs()};
 
 /* 收信 */
 /* 名字先比對完全相同的，再忽略空白、全形半形 */
