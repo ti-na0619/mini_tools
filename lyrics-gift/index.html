@@ -25,7 +25,6 @@ main{max-width:1100px;margin:auto;padding:24px max(16px,4vw) 48px;display:grid;g
 .pic svg{display:block;width:100%;max-height:44vh}
 .pic p{text-align:center}
 .orn{transition:transform .15s;transform-box:fill-box;transform-origin:center}.orn.on{transform:scale(1.35)}
-.orn text{font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
 .orn.done{opacity:.35}
 @media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.pic{position:sticky;top:20px}.pic svg{max-height:72vh}}
 </style>
@@ -236,7 +235,7 @@ const cols=['#ffd166','#ffffff','#ff9eaa','#9fd8ff'];
 const drawTree=()=>{const n=qs.length;let R=1;while(R*(R+1)/2<n)R++;const r=Math.min(22,120/(R+1));let h='',i=0;
  for(let k=1;k<=R&&i<n;k++){const y=112+(k-.5)/R*268,c=Math.min(k,n-i),w=(y-60)*.42;
   for(let j=0;j<c;j++,i++){const x=200+(c===1?0:(j/(c-1)*2-1)*w);
-   h+=`<g class="orn" data-i="${i}"><path d="M${x} ${y-r-5}v6" stroke="#ffd166" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cols[i%4]}"/><path d="M${x-r*.6} ${y-r*.3}a${r*.7} ${r*.7} 0 0 1 ${r*.5} ${-r*.45}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><text x="${x}" y="${y+1}" font-size="${r}">${i+1}</text></g>`}}
+   h+=`<g class="orn" data-i="${i}"><path d="M${x} ${y-r-5}v6" stroke="#ffd166" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cols[i%4]}"/><path d="M${x-r*.6} ${y-r*.3}a${r*.7} ${r*.7} 0 0 1 ${r*.5} ${-r*.45}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/></g>`}}
  $('orns').innerHTML=h};
 
 /* 畫面 */
