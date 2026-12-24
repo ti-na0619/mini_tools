@@ -199,8 +199,19 @@ li button{min-height:44px;padding:4px 14px}
 <p>親愛的聖誕老人：</p><p>我是 <b id="g-name"></b>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
 <a class="btn" id="g-link" target="_blank" rel="noopener"></a></div>
 <p class="santa" id="santa"></p>
+<button id="keep" type="button" class="alt">儲存這封信</button>
 </div>
 <button id="close" class="plain">收好這封信</button>
+</div></div>
+<style>
+#keepbox{z-index:10;background:#0a2e20}
+#keepbox img{display:block;width:min(420px,100%);height:auto;border-radius:8px}
+#keepbox .row{justify-content:center}
+</style>
+<div class="sky" id="keepbox" role="dialog" aria-label="儲存這封信" hidden><div class="scene">
+<p class="tip" id="keepmsg" role="status"></p>
+<img id="keepimg" alt="信件圖片">
+<div class="row"><a class="btn" id="keepdl">下載圖片</a><button id="keepshare" type="button" class="alt">分享圖片</button><button id="keepclose" type="button" class="plain">返回</button></div>
 </div></div>
 <script src="firebase-config.js"></script>
 <script>
@@ -332,6 +343,37 @@ $('env').onclick=()=>{if(!reading||!$('sky').classList.contains('ready'))return;
  v.hidden=!q.clip;if(q.clip){v.onerror=()=>v.hidden=true;v.src='/_blob/'+q.clip;v.play().catch(()=>{})}
  $('santa').textContent=`你是 ${q.name} 的聖誕老人，請照線索準備禮物`;
  $('turn').textContent=`${to.name} 收到的信`;$('tip').hidden=true;$('got').hidden=false;$('sky').className='sky open'};
+/* 把信畫成圖片，讓大家存起來 */
+const letterImage=async({to,q})=>{
+ const y=ytId(url(q.link)),link=y?'youtu.be/'+y.v:url(q.link).replace(/^https:\/\//,'').slice(0,90);
+ const I='#2b1114',R='#8a1322',L=72,W=1080,IW=W-2*(60+20+48),X=128;
+ const rows=[[['親愛的聖誕老人：',I]],[['我是 ',I],[q.name,R],['，我想要的禮物線索就在《',I],[q.title,R],['》'+(q.artist?`、歌手 ${q.artist} `:'')+'的歌詞裡：',I]]];
+ const c=document.createElement('canvas'),x=c.getContext('2d'),font=z=>`${z}px "Cubic 11","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+ await Promise.all([48,60].map(z=>document.fonts.load(font(z),q.name+q.title+q.artist+q.lyric+to.name+'聖誕'))).catch(()=>{});
+ /* 依寬度換行，標點不放行首 */
+ const wrap=(seg,z)=>{x.font=font(z);const out=[[]];let w=0;for(const[t,col]of seg)for(const ch of t){if(ch==='\n'){out.push([]);w=0;continue}const a=x.measureText(ch).width;if(w+a>IW&&!'，。：、》！？'.includes(ch)){out.push([]);w=0;if(ch===' ')continue}out[out.length-1].push([ch,col,w]);w+=a}return out};
+ const body=rows.flatMap(s=>wrap(s,48)),lyr=wrap([[q.lyric,R]],60),lk=link?wrap([['歌曲：'+link,I]],36):[],san=wrap([[`${to.name} 是 ${q.name} 的聖誕老人`,I]],44);
+ const h=150+body.length*L+30+lyr.length*92+(lk.length?24+lk.length*56:0)+50,top=190,H=top+h+50+(san.length*64+50)+90;
+ c.width=W;c.height=H;
+ x.fillStyle='#0e4530';x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.55)';for(let n=0;n<90;n++){x.beginPath();x.arc((n*397)%W,(n*613)%H,n%3+2.5,0,7);x.fill()}
+ x.textBaseline='middle';x.textAlign='center';x.fillStyle='#fff';x.font=font(60);x.fillText('聖誕趴交換禮物',W/2,104);x.textAlign='left';
+ x.save();x.beginPath();x.rect(60,top,W-120,h);x.clip();x.fillStyle='#fff';x.fillRect(60,top,W-120,h);
+ for(let k=0,u=60-h;u<W;u+=34,k++){x.fillStyle=['#b01f2e','#fff','#14593f','#fff'][k%4];x.beginPath();x.moveTo(u,top+h);x.lineTo(u+34,top+h);x.lineTo(u+34+h,top);x.lineTo(u+h,top);x.fill()}
+ x.restore();x.fillStyle='#fffaf5';x.fillRect(80,top+20,W-160,h-40);
+ let Y=top+100;
+ const lines=(ls,z,lh)=>{x.font=font(z);for(const l of ls){for(const[ch,col,w]of l){x.fillStyle=col;x.fillText(ch,X+w,Y)}Y+=lh}};
+ lines(body,48,L);Y+=36;lines(lyr,60,92);if(lk.length){Y+=14;lines(lk,36,56)}
+ const sy=top+h+50;x.fillStyle='#ffd166';x.fillRect(60,sy,W-120,san.length*64+50);Y=sy+57;lines(san,44,64);
+ return c};
+let file=null;
+$('keep').onclick=async()=>{if(!reading)return;const b=$('keep'),now=reading;b.disabled=true;
+ try{const c=await letterImage(now),blob=await new Promise((y,n)=>c.toBlob(v=>v?y(v):n(),'image/png'));if(reading!==now)return;
+  file=new File([blob],'聖誕信件.png',{type:'image/png'});const d=c.toDataURL('image/png');$('keepimg').src=d;$('keepdl').href=d;$('keepdl').download='聖誕信件.png';
+  $('keepshare').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
+  $('keepmsg').textContent='長按圖片，或按下載';$('keepbox').hidden=false;$('keepbox').scrollTop=0}
+ catch{b.textContent='沒有存成功，請再試一次'}finally{b.disabled=false}};
+$('keepshare').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')$('keepmsg').textContent='這裡不能分享，請長按圖片儲存'});
+$('keepclose').onclick=()=>{$('keepbox').hidden=true;$('keep').textContent='儲存這封信'};
 $('close').onclick=()=>{$('pick').classList.remove('signed');$('f-sign').value='';reading=null;$('g-yt').replaceChildren();const v=$('g-clip');v.pause();v.onerror=null;v.removeAttribute('src');v.load();$('sky').hidden=true};
 const openCode=t=>{const m=t.match(/XMAS2\.([\w-]+)/);try{const o=dec(m[1]);qs=o.q.map(x=>clean(String(x.id),x));st={locked:true,draws:o.d};ls.set('lyric-open',o);$('inmsg').textContent='';render()}catch{$('inmsg').textContent='開信連結不完整，請整段重新複製。'}};
 $('useopen').onclick=()=>openCode($('f-open').value);
