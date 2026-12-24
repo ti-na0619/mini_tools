@@ -122,10 +122,15 @@ li button{min-height:44px;padding:4px 14px}
 .inside{background:#c99d6e;border-radius:4px}
 .paper{background:#fff;inset:8px 14px!important;width:auto!important;height:auto!important;border-radius:4px;transition:transform .7s .4s;z-index:1}
 .front{z-index:2}.flap{transform-origin:top;transition:transform .5s;z-index:3}
-.open .path{margin-top:min(128px,33vw)}.open .flap{transform:rotateX(180deg);z-index:0}.open .paper{transform:translateY(-45%)}
-.got{width:min(540px,100%);display:grid;gap:14px}.open .got{animation:up .6s .6s backwards}
+/* 信紙從信封抽出來後放大，蓋住信封 */
+.open .path{position:fixed;left:50%;top:calc(50% - 135px);transform:translateX(-50%);opacity:0;animation:leave 1.6s}
+.open .seal{opacity:0;transition:opacity .1s .2s}
+.open .flap{transform:rotateX(180deg);z-index:0}.open .paper{display:none}
+.got{width:min(540px,100%);display:grid;gap:14px}.got{position:relative;z-index:2}.open .got{animation:pull 1s .45s cubic-bezier(.25,.8,.3,1) backwards}
+@keyframes leave{0%,90%{opacity:1}}
+@keyframes pull{0%{opacity:0;transform:translateY(-20px) scale(.35)}20%{opacity:1}}
 .got .letter{line-height:1.75;background:#fffaf5}.got .lyric{font-size:clamp(24px,6vw,32px);line-height:1.5;font-weight:400;white-space:pre-wrap;margin:10px 0;color:var(--deep)}
-.got video{width:100%;max-height:46vh;background:#000;border-radius:10px;display:block;margin:12px 0}.got .btn{width:100%}#g-yt{margin:12px 0}#g-yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.got video{width:100%;max-height:46vh;background:#000;border-radius:10px;display:block;margin:0 0 14px}.got .btn{width:100%}#g-yt{margin:0 0 14px}#g-yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
 .santa{text-align:center;font-weight:400;background:var(--gold);color:var(--ink);padding:12px;border-radius:12px}
 .plain{background:var(--deep);align-self:center}
 .ready .path{animation:bob 2.4s ease-in-out infinite}
@@ -170,19 +175,19 @@ li button{min-height:44px;padding:4px 14px}
 <rect x="100" y="156" width="24" height="22" rx="2" fill="#15181b"/><rect x="104" y="160" width="16" height="14" rx="1" fill="#c9ced1"/><circle cx="112" cy="167" r="3.500" fill="#5b6368"/>
 <rect x="131" y="156" width="26" height="22" rx="1" fill="#eef6f7"/><circle cx="173" cy="167" r="5.500" fill="#8c0a14"/><circle cx="173" cy="167" r="4" fill="#dfe3e5"/>
 <path d="M200 98l6-1v42l-6 1z" fill="#f4f6f6"/><path d="M184 206h13v6h-13z" fill="#8c0a14"/><circle cx="184" cy="209" r="4" fill="#f4464e"/></svg>
-<div class="drop"><div class="env"><span class="inside"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></svg></div></div>
+<div class="drop"><div class="env"><span class="inside"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><g class="seal"><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></g></svg></div></div>
 </div></div>
 <div class="done scene" style="padding:0;min-height:0"><p class="santa" id="donemsg"></p><button id="posted">完成</button></div>
 </div></div>
 
 <div class="sky" id="sky" role="dialog" aria-label="收到的信" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
 <h2 id="turn" role="status"></h2>
-<div class="path"><button class="env" id="env" aria-label="打開信封"><span class="inside"></span><span class="paper"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></svg></button></div>
+<div class="path"><button class="env" id="env" aria-label="打開信封"><span class="inside"></span><span class="paper"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><g class="seal"><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></g></svg></button></div>
 <p class="tip" id="tip">點一下信封打開</p>
 <div class="got" id="got" hidden>
-<div class="letter"><p>親愛的聖誕老人：</p><p>我是 <b id="g-name"></b>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
-<video id="g-clip" controls playsinline hidden></video>
+<div class="letter"><video id="g-clip" controls playsinline hidden></video>
 <div id="g-yt" hidden></div>
+<p>親愛的聖誕老人：</p><p>我是 <b id="g-name"></b>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
 <a class="btn" id="g-link" target="_blank" rel="noopener"></a></div>
 <p class="santa" id="santa"></p>
 </div>
