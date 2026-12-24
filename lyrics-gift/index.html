@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>歌詞交換禮物</title>
+<meta name="claude:search" content="A Christmas gift exchange in Traditional Chinese, played through letters to Santa. Each person fills in a letter whose gift clue is hidden in a song lyric and drops it into an animated red mailbox; the host closes the mailbox, then everyone returns to receive one other person's letter in a flying envelope. Red background, illustrated tree, snowy green night scenes. Also: Secret Santa, gift draw, lyric game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#b01f2e;--deep:#8a1322;--green:#14593f;--snow:#fff;--ink:#2b1114;--gold:#ffd166;--soft:#f6e7e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:17px/1.6 "LXGW WenKai TC","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,7vw,48px);line-height:1.1}h2{font-size:24px;line-height:1.3}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:8px 20px;border:0;border-radius:12px;background:var(--green);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.alt,.btn.alt{background:var(--soft);color:var(--ink)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1100px;margin:auto;padding:24px max(16px,4vw) 48px;display:grid;gap:20px}
+.pic svg{display:block;width:100%;max-height:44vh}
+.pic p{text-align:center}
+.orn{transition:transform .15s;transform-box:fill-box;transform-origin:center}.orn.on{transform:scale(1.35)}
+.orn text{font-weight:700;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.orn.done{opacity:.35}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}.pic{position:sticky;top:20px}.pic svg{max-height:72vh}}
+</style>
+<main>
+<section class="pic">
+<h1>歌詞交換禮物</h1>
+<svg viewBox="0 0 400 440" role="img" aria-label="聖誕樹，每顆吊飾是一封信">
+<ellipse cx="200" cy="428" rx="190" ry="26" fill="#fff"/>
+<g fill="#fff" opacity=".7"><circle cx="40" cy="70" r="4"/><circle cx="84" cy="170" r="3"/><circle cx="350" cy="110" r="4"/><circle cx="318" cy="40" r="3"/><circle cx="30" cy="270" r="4"/><circle cx="372" cy="240" r="3"/><circle cx="110" cy="50" r="3"/></g>
+<path d="M182 385h36v44h-36z" fill="#5b2a1c"/><path d="M204 385h14v44h-14z" fill="#431c12"/>
+<path d="M200 48C172 105 142 140 112 166Q134 172 142 168C118 222 88 254 58 280Q86 288 98 283C78 330 50 362 20 388Q200 418 380 388C350 362 322 330 302 283Q314 288 342 280C312 254 282 222 258 168Q266 172 288 166C258 140 228 105 200 48Z" fill="#14593f"/>
+<path d="M200 48C228 105 258 140 288 166Q266 172 258 168C282 222 312 254 342 280Q314 288 302 283C322 330 350 362 380 388Q300 402 236 402C262 300 246 160 200 48Z" fill="#0e4530"/>
+<path d="M200 14l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z" fill="#ffd166"/>
+<g id="orns"></g>
+</svg>
+<p id="count" role="status">正在讀取信件</p>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:var(--deep);border-radius:12px 12px 0 0}.tabs [aria-selected=true]{background:#fff;color:var(--ink)}
+.card{background:#fff;color:var(--ink);padding:22px 18px;border-radius:0 0 16px 16px;display:grid;gap:16px}
+input,textarea{font:inherit;padding:8px 10px;border:2px solid #d9bfc0;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical;display:block}label{display:grid;gap:4px;font-weight:700}small{font-size:14px;font-weight:400}
+.letter{background:repeating-linear-gradient(#0000 0 47px,#eccfd1 47px 48px) 0 14px,#fffaf5;border:10px solid;border-image:repeating-linear-gradient(135deg,#b01f2e 0 12px,#fff 12px 24px,#14593f 24px 36px,#fff 36px 48px) 10;padding:16px 16px 20px;font-size:19px;line-height:48px;color:var(--ink)}
+.letter p{overflow-wrap:anywhere}.letter b{font-size:1.1em}
+.letter input,.letter textarea{border:0;border-bottom:3px solid var(--red);border-radius:6px 6px 0 0;background:#f6e7e6;font-weight:700;line-height:1.5}
+.letter input{display:inline-block;width:min(210px,62%);height:42px;vertical-align:middle}.letter textarea{margin:6px 0 12px}
+form{display:grid;gap:16px}
+input[type=file]{padding:10px}
+.msg{font-weight:700;color:var(--deep)}.msg:empty{display:none}
+.code{background:var(--soft);padding:14px;border-radius:12px;display:grid;gap:10px}
+#who button{background:var(--soft);color:var(--ink)}#who [aria-pressed=true]{background:var(--green);color:#fff}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ead6d6}
+li button{min-height:44px;padding:4px 14px}
+#host{margin-top:20px}#host .card{border-radius:16px}
+</style>
+<section>
+<div class="tabs" role="tablist"><button id="t-write" role="tab" aria-controls="write">寫信</button><button id="t-inbox" role="tab" aria-controls="inbox">收信</button></div>
+<div class="card" id="write" role="tabpanel">
+<p id="closed" class="msg"></p>
+<form id="form">
+<div class="letter">
+<p>親愛的聖誕老人：</p>
+<p>我是 <input id="f-name" aria-label="你的名字" placeholder="你的名字" required maxlength="20" autocomplete="off">，</p>
+<p>我想要的禮物線索就在</p>
+<p>《<input id="f-title" aria-label="歌名" placeholder="歌名" required maxlength="80" autocomplete="off">》</p>
+<p>歌手 <input id="f-artist" aria-label="歌手" placeholder="歌手" required maxlength="60" autocomplete="off"></p>
+<p>的歌詞裡：</p>
+<textarea id="f-lyric" aria-label="歌詞" placeholder="寫下藏著線索的一兩句歌詞" required rows="3" maxlength="120"></textarea>
+</div>
+<div class="row"><a class="btn alt" id="yt" target="_blank" rel="noopener">到 YouTube 找歌</a><a class="btn alt" id="sp" target="_blank" rel="noopener">到 Spotify 找歌</a></div>
+<label>歌曲連結<small>選好歌後按「分享」複製連結，貼在這裡</small><input id="f-link" inputmode="url" maxlength="500" autocomplete="off"></label>
+<div id="clipbox" hidden><label>歌曲片段影片（可不填）<small>附上 MP4 或 WebM 影片，對方打開信就能直接在信上播放，上限 32 MB</small><input id="f-clip" type="file" accept="video/mp4,video/webm"></label>
+<p id="hasclip" hidden>已附上片段 <button type="button" class="alt" id="noclip">拿掉片段</button></p></div>
+<button id="send">投入信箱</button>
+</form>
+<p class="msg" id="putmsg" role="status"></p>
+<div class="code" id="codebox" hidden>
+<p>還差一步：請複製下面的代碼傳給主辦人，由主辦人幫你投進信箱。</p>
+<textarea id="codeout" rows="3" readonly aria-label="信件代碼"></textarea><button id="copy" type="button">複製信件代碼</button>
+</div>
+</div>
+
+<div class="card" id="inbox" role="tabpanel" hidden>
+<div id="wait"><h2>還沒開始抽信</h2><p>等主辦人確認大家都寄信了，就會開放抽信。到時候再回來，收下你的那一封。</p></div>
+<div id="pick" hidden><h2>你是誰？</h2><p>選自己的名字，收下抽給你的信。</p><div class="row" id="who" style="margin:14px 0"></div><button id="go">收我的信</button></div>
+<div class="code" id="offline" hidden><label>主辦人給你的開信連結<small>點開連結沒反應時，把整段連結貼在這裡</small><textarea id="f-open" rows="3"></textarea></label><button id="useopen">讀取信件</button></div>
+<p class="msg" id="inmsg" role="status"></p>
+</div>
+
+<div id="host" hidden><div class="card">
+<h2>主辦人工具</h2><p>信件存在這個瀏覽器裡，請全程用同一台裝置，也不要清除瀏覽資料。</p>
+<ul id="list"></ul>
+<button id="lock"></button>
+<div id="afterlock" class="code" hidden><p>已經開放抽信，請通知大家回來收信。把開信連結貼到群組，大家點開就能收信。</p><button id="copyall">複製開信連結</button><button id="unlock" class="alt">重新開放寄信</button><p>重新開放會取消這次的抽信結果。</p></div>
+<div id="import"><label>貼上朋友傳來的信件代碼<small>可以一次貼很多個，整段聊天訊息也可以</small><textarea id="f-codes" rows="3"></textarea></label><button id="imp" class="alt" style="margin-top:10px">幫他們投進信箱</button></div>
+<p class="msg" id="hostmsg" role="status"></p>
+</div></div>
+</section>
+</main>
+
+<style>
+.sky{position:fixed;inset:0;z-index:9;overflow:hidden auto;overscroll-behavior:contain;background:#0e4530;color:#fff;animation:fade .4s}
+.far{position:fixed;left:0;bottom:0;width:100%;height:34%}
+.snow{position:fixed;inset:-300px 0 0;background:radial-gradient(circle,#fff 2px,transparent 2.6px) 0 0/90px 100px,radial-gradient(circle,#ffffffa0 1.5px,transparent 2px) 40px 30px/75px 60px;animation:fall 9s linear infinite;pointer-events:none}
+.scene{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px}
+.scene h2{text-align:center}
+.tip{background:var(--gold);color:var(--ink);font-weight:700;padding:6px 18px;border-radius:99px}
+.env{position:relative;display:block;width:min(300px,76vw);aspect-ratio:3/2;perspective:900px;filter:drop-shadow(0 14px 10px #0005);background:none;padding:0;border-radius:0}
+.env>*{position:absolute;inset:0;width:100%;height:100%}
+.inside{background:#c99d6e;border-radius:4px}
+.paper{background:#fff;inset:8px 14px!important;width:auto!important;height:auto!important;border-radius:4px;transition:transform .7s .4s;z-index:1}
+.front{z-index:2}.flap{transform-origin:top;transition:transform .5s;z-index:3}
+.open .path{margin-top:min(128px,33vw)}.open .flap{transform:rotateX(180deg);z-index:0}.open .paper{transform:translateY(-45%)}
+.got{width:min(540px,100%);display:grid;gap:14px}.open .got{animation:up .6s .6s backwards}
+.got .letter{line-height:1.75;background:#fffaf5}.got .lyric{font-size:clamp(23px,6vw,31px);line-height:1.5;font-weight:700;white-space:pre-wrap;margin:10px 0;color:var(--deep)}
+.got video{width:100%;max-height:46vh;background:#000;border-radius:10px;display:block;margin:12px 0}.got .btn{width:100%}#g-yt{margin:12px 0}#g-yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+.santa{text-align:center;font-weight:700;background:var(--gold);color:var(--ink);padding:12px;border-radius:12px}
+.plain{background:var(--deep);align-self:center}
+.ready .path{animation:bob 2.4s ease-in-out infinite}
+.fly .path{animation:gox 2.8s cubic-bezier(.3,.1,.4,1) both;pointer-events:none}.fly .env{animation:goy 2.8s ease-in-out both}
+.fly .tip,.fly .plain{visibility:hidden}
+/* 信箱 */
+.post{position:relative;width:280px;height:500px;max-height:none}.post svg.box{position:absolute;left:0;bottom:0;width:280px;height:300px}
+.drop{position:absolute;left:0;top:0;width:280px;height:342px;overflow:hidden}
+.drop .env{width:150px;margin:0 auto;filter:none;transform:translateY(350px)}
+.flag{transform-box:fill-box;transform-origin:left bottom;transform:rotate(0)}
+.box{transform-origin:bottom}
+.go .drop .env{animation:post 2.4s ease-in both}.go .box{animation:gulp .5s 2.3s}.go .flag{animation:flag .5s 2.5s backwards}
+.go .done{animation:up .5s 2.8s backwards}
+@keyframes post{0%{transform:translateY(20px) scale(1.7);opacity:0}15%{transform:translateY(30px) scale(1.7);opacity:1}40%{transform:translateY(20px) scale(1.7)}62%{transform:translateY(120px) scale(1)}72%{transform:translateY(160px)}100%{transform:translateY(350px)}}
+@keyframes gulp{30%{transform:scale(1.08,.92)}65%{transform:scale(.96,1.05)}}
+@keyframes flag{from{transform:rotate(90deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes fall{to{transform:translateY(300px)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(1.5deg)}}
+@keyframes up{from{opacity:0;transform:translateY(30px)}}
+@keyframes gox{0%{transform:translateX(38vw)}30%{transform:translateX(-32vw)}62%{transform:translateX(24vw)}85%{transform:translateX(-4vw)}100%{transform:none}}
+@keyframes goy{0%{transform:translateY(16vh) scale(.02) rotate(-20deg)}30%{transform:translateY(-22vh) scale(.12) rotate(24deg)}62%{transform:translateY(-10vh) scale(.42) rotate(-20deg)}85%{transform:translateY(3vh) scale(1.12) rotate(5deg)}100%{transform:none}}
+</style>
+<div class="sky" id="posting" role="dialog" aria-label="信投進信箱" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
+<div class="post" aria-hidden="true">
+<svg class="box" viewBox="0 0 280 300"><path d="M124 200h32v96h-32z" fill="#5b2a1c"/><ellipse cx="140" cy="294" rx="90" ry="10" fill="#cfe3d9"/><g class="flag"><path d="M232 60h9v80h-9z" fill="#c98a1b"/><path d="M232 60h38v28h-38z" fill="#ffd166"/></g><path d="M36 210V110a104 74 0 0 1 208 0v100z" fill="#b01f2e"/><path d="M196 210V55a104 74 0 0 1 48 55v100z" fill="#8a1322"/><path d="M36 112a104 76 0 0 1 208 0q-20-18-34-4-18 14-36-2-18-14-34 2-18 14-36-2-16-12-32 4-18 12-36 2z" fill="#fff"/><path d="M58 128h164v18H58z" rx="8" fill="#3d060d"/><path d="M52 142h176v9H52z" fill="#d4485a"/><text x="140" y="188" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">聖誕老人收</text></svg>
+<div class="drop"><div class="env"><span class="inside"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><circle cx="150" cy="112" r="25" fill="#b01f2e"/><path d="M150 97l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#ffd166"/></svg></div></div>
+</div>
+<div class="done scene" style="padding:0;min-height:0"><p class="santa" id="donemsg"></p><button id="posted">完成</button></div>
+</div></div>
+
+<div class="sky" id="sky" role="dialog" aria-label="收到的信" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
+<h2 id="turn" role="status"></h2>
+<div class="path"><button class="env" id="env" aria-label="打開信封"><span class="inside"></span><span class="paper"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><circle cx="150" cy="112" r="25" fill="#b01f2e"/><path d="M150 97l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z" fill="#ffd166"/></svg></button></div>
+<p class="tip" id="tip">點一下信封打開</p>
+<div class="got" id="got" hidden>
+<div class="letter"><p>親愛的聖誕老人：</p><p>我是 <b id="g-name"></b>，我想要的禮物線索就在《<b id="g-title"></b>》<span id="g-artist"></span>的歌詞裡：</p><p class="lyric" id="g-lyric"></p>
+<video id="g-clip" controls playsinline hidden></video>
+<div id="g-yt" hidden></div>
+<a class="btn" id="g-link" target="_blank" rel="noopener"></a></div>
+<p class="santa" id="santa"></p>
+</div>
+<button id="close" class="plain">收好這封信</button>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i),F=['name','title','artist','lyric','link'];
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const limit=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw Error('timeout')})]);
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* 主辦人用 ?host 開啟：信件存在主辦人自己的瀏覽器。其他人用代碼寄信、用開信連結收信 */
+const host=new URLSearchParams(location.search).has('host');
+const store=(()=>{const D=ls.get('lyric-box')||{},L=[];
+ const snap=p=>({id:p.split('/')[1],exists:p in D,data:()=>D[p]}),list=c=>({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(snap)});
+ const put=()=>{localStorage.setItem('lyric-box',JSON.stringify(D));L.forEach(f=>f())},on=(f,g)=>{L.push(()=>f(g()));f(g())};
+ return{doc:p=>({set:async v=>{D[p]=v;put()},delete:async()=>{delete D[p];put()},onSnapshot:f=>on(f,()=>snap(p))}),collection:c=>({onSnapshot:f=>on(f,()=>list(c))})}})();
+const use=async n=>!host?null:n==='db'?store:n==='user'?{isOwner:async()=>true}:null;
+let db=null,assets=null,qs=[],st={locked:false,draws:{}},gotQ=false,gotS=false,settled=false,owner=false,who=null,busy=false,clip='',reading=null;
+
+/* 分頁 */
+const tab=t=>{for(const x of['write','inbox']){$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)}};
+const route=()=>tab(location.hash==='#inbox'?'inbox':'write');
+for(const x of['write','inbox'])$('t-'+x).onclick=()=>{location.hash=x;tab(x)};
+addEventListener('hashchange',route);route();
+
+/* 資料：舊版把歌名和歌手存在 song */
+const clean=(id,v)=>{const o={id,at:Number(v.at)||0};F.forEach(k=>o[k]=String(v[k]||'').slice(0,500));o.title||=String(v.song||'').slice(0,200);o.clip=/^[\w.-]{1,200}$/.test(v.clip||'')?v.clip:'';return o};
+const url=s=>{const m=String(s||'').match(/https:\/\/[^\s<>"']+/);return m?m[0]:''};
+const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const v=h==='youtu.be'?x.pathname.slice(1):h==='youtube.com'?x.searchParams.get('v')||x.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)?.[1]:'';return/^[\w-]{11}$/.test(v||'')?{v,t:parseInt(x.searchParams.get('t')||x.searchParams.get('start'))||0}:null}catch{return null}};
+const enc=(h,o)=>h+btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)),c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const copy=async(b,t)=>{const o=b.dataset.t||=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='複製失敗，請再按一次'}setTimeout(()=>b.textContent=o,2500)};
+const twice=(b,fn)=>{let on=false,h,t;b.onclick=()=>{if(on){clearTimeout(h);on=false;b.textContent=t;fn();return}t=b.textContent;on=true;b.textContent='再按一次確定';h=setTimeout(()=>{on=false;b.textContent=t},3500)}};
+
+/* 寫信 */
+const read=()=>Object.fromEntries(F.map(f=>[f,$('f-'+f).value.trim()]));
+const fill=d=>{if(d)d.title||=d.song||'';F.forEach(f=>$('f-'+f).value=d?.[f]||'')};
+const links=()=>{const q=encodeURIComponent(($('f-title').value+' '+$('f-artist').value).trim());$('yt').href=q?'https://www.youtube.com/results?search_query='+q:'https://www.youtube.com/';$('sp').href=q?'https://open.spotify.com/search/'+q:'https://open.spotify.com/search'};
+let mine=ls.get('lyric-mine');clip=mine?.clip||'';
+fill(ls.get('lyric-draft')||mine);links();
+const label=()=>{$('send').textContent=mine?'重新寄出這封信':'投入信箱';$('hasclip').hidden=!clip};label();
+$('form').oninput=e=>{if(e.target.type==='file')return;ls.set('lyric-draft',read());links()};
+$('noclip').onclick=()=>{clip='';$('f-clip').value='';label()};
+const ready=use('db').then(x=>db=x);
+$('form').onsubmit=async e=>{e.preventDefault();
+ const d=read(),m=$('putmsg');$('codebox').hidden=true;
+ if(st.locked){m.textContent='寄信時間已經截止了。';return}
+ if(!d.name||!d.title||!d.artist||!d.lyric){m.textContent='名字、歌名、歌手和歌詞都要填。';return}
+ if(d.link){const u=url(d.link);if(!u){m.textContent='連結看起來不完整，請貼上 https:// 開頭的網址。';return}d.link=u}
+ const id=mine?.id||newId();
+ if(qs.some(q=>q.id!==id&&same(q.name,d.name))){m.textContent='已經有人用這個名字了，請換一個。';return}
+ $('send').disabled=true;
+ const f=$('f-clip').files[0];
+ if(f&&assets){m.textContent='正在上傳歌曲片段';try{clip=(await assets.upload(f)).id;$('f-clip').value=''}catch(x){m.textContent='片段沒有上傳成功：'+(x?.message||'請換一個檔案')+' 可以拿掉片段再寄。';$('send').disabled=false;$('f-clip').value='';return}}
+ m.textContent='正在封好信封';
+ const doc={...d,clip,at:mine?.at||Date.now()};let ok=false;
+ try{const x=await limit(ready,10000);if(x){await limit(x.doc('questions/'+id).set(doc),10000);ok=true}}catch{}
+ mine={id,...doc};ls.set('lyric-mine',mine);ls.set('lyric-draft',null);label();$('send').disabled=false;m.textContent=ok?'信已經寄出。開放抽信前，都可以修改再寄一次。':'';
+ if(!ok){$('codeout').value=enc('XMAS1.',mine);$('codebox').hidden=false}
+ $('donemsg').textContent=ok?'信投進信箱了！':'信封好了，還要把代碼傳給主辦人';
+ $('posting').className='sky go';$('posting').hidden=false;$('posted').focus({preventScroll:true});
+};
+$('posted').onclick=()=>{$('posting').hidden=true;($('codebox').hidden?$('putmsg'):$('codebox')).scrollIntoView({block:'center'})};
+$('copy').onclick=()=>copy($('copy'),$('codeout').value);
+
+/* 樹 */
+const cols=['#ffd166','#ffffff','#ff9eaa','#9fd8ff'];
+const drawTree=()=>{const n=qs.length;let R=1;while(R*(R+1)/2<n)R++;const r=Math.min(22,120/(R+1));let h='',i=0;
+ for(let k=1;k<=R&&i<n;k++){const y=112+(k-.5)/R*268,c=Math.min(k,n-i),w=(y-60)*.42;
+  for(let j=0;j<c;j++,i++){const x=200+(c===1?0:(j/(c-1)*2-1)*w);
+   h+=`<g class="orn" data-i="${i}"><path d="M${x} ${y-r-5}v6" stroke="#ffd166" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="${cols[i%4]}"/><path d="M${x-r*.6} ${y-r*.3}a${r*.7} ${r*.7} 0 0 1 ${r*.5} ${-r*.45}" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/><text x="${x}" y="${y+1}" font-size="${r}">${i+1}</text></g>`}}
+ $('orns').innerHTML=h};
+
+/* 畫面 */
+const li=(t,b)=>{const l=document.createElement('li'),s=document.createElement('span');s.textContent=t;l.append(s);if(b)l.append(b);return l};
+const render=()=>{
+ drawTree();const n=qs.length,L=st.locked;
+ $('count').textContent=!gotQ&&!L?(settled?'寫一封信給聖誕老人吧':'正在讀取信件'):L?`${n} 封信都到齊了，快去收信`:n?`聖誕老人已經收到 ${n} 封信`:'信箱還是空的，來寄第一封信吧';
+ $('form').hidden=L;$('closed').textContent=L?'寄信時間已經截止，到「收信」看看你抽到誰的信。':'';if(L)$('codebox').hidden=true;
+ $('wait').hidden=L;$('pick').hidden=!L;$('offline').hidden=gotQ||!settled;
+ const ppl=qs.filter(q=>st.draws[q.id]);
+ if(!ppl.some(q=>q.id===who))who=ppl.some(q=>q.id===mine?.id)?mine.id:null;
+ $('who').replaceChildren(...ppl.map(x=>{const b=document.createElement('button');b.textContent=x.name;b.setAttribute('aria-pressed',x.id===who);b.onclick=()=>{who=x.id;render()};return b}));$('go').disabled=!who;
+ $('host').hidden=!owner;$('lock').hidden=L;$('afterlock').hidden=!L;$('import').hidden=L;
+ $('lock').textContent=`大家都寄信了，開放抽信（共 ${n} 封）`;$('lock').disabled=n<2;
+ $('list').replaceChildren(...qs.map((x,i)=>{if(L)return li(`${i+1}. ${x.name}`);const b=document.createElement('button');b.className='alt';b.textContent='移除';twice(b,()=>save(()=>db.doc('questions/'+x.id).delete()));return li(`${i+1}. ${x.name}`,b)}));
+};
+
+/* 收信 */
+$('go').onclick=async()=>{const to=qs.find(q=>q.id===who),q=qs.find(x=>x.id===st.draws[who]);
+ if(!q){$('inmsg').textContent='找不到這封信，請問一下主辦人。';return}
+ $('inmsg').textContent='';const run=reading={to,q};
+ $('got').hidden=true;$('tip').hidden=false;$('turn').textContent=`${to.name}，你的信飛來了`;$('sky').className='sky fly';$('sky').hidden=false;
+ if(!calm())await wait(2800);if(reading!==run)return;
+ $('sky').className='sky ready';$('turn').textContent=`${to.name}，你收到一封信`;$('env').focus({preventScroll:true})};
+$('env').onclick=()=>{if(!reading||!$('sky').classList.contains('ready'))return;const{to,q}=reading;
+ $('g-name').textContent=q.name;$('g-title').textContent=q.title;$('g-artist').textContent=q.artist?`、歌手 ${q.artist} `:'';$('g-lyric').textContent=q.lyric;
+ const u=url(q.link),v=$('g-clip');$('g-link').href=u||'https://www.youtube.com/results?search_query='+encodeURIComponent(q.title+' '+q.artist);$('g-link').textContent=u?'播放這首歌':'到 YouTube 找這首歌';
+ const y=ytId(u),box=$('g-yt');box.replaceChildren();box.hidden=!y;
+ if(y){const f=document.createElement('iframe');f.title='歌曲影片';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.src=`https://www.youtube-nocookie.com/embed/${y.v}?autoplay=1&playsinline=1&rel=0&start=${y.t}`;box.append(f);$('g-link').textContent='改到 YouTube 播放'}
+ v.hidden=!q.clip;if(q.clip){v.onerror=()=>v.hidden=true;v.src='/_blob/'+q.clip;v.play().catch(()=>{})}
+ $('santa').textContent=`你是 ${q.name} 的聖誕老人，請照線索準備禮物`;
+ $('turn').textContent=`${to.name} 收到的信`;$('tip').hidden=true;$('got').hidden=false;$('sky').className='sky open'};
+$('close').onclick=()=>{reading=null;$('g-yt').replaceChildren();const v=$('g-clip');v.pause();v.onerror=null;v.removeAttribute('src');v.load();$('sky').hidden=true};
+const openCode=t=>{const m=t.match(/XMAS2\.([\w-]+)/);try{const o=dec(m[1]);qs=o.q.map(x=>clean(String(x.id),x));st={locked:true,draws:o.d};ls.set('lyric-open',o);$('inmsg').textContent='';render()}catch{$('inmsg').textContent='開信連結不完整，請整段重新複製。'}};
+$('useopen').onclick=()=>openCode($('f-open').value);
+
+/* 主辦人 */
+const save=async fn=>{if(busy)return false;const m=$('hostmsg');m.textContent='';
+ if(!db||!gotQ||!gotS){m.textContent='還沒連上信箱，請重新整理再試。';return false}
+ busy=true;try{await limit(fn(),10000);return true}catch{m.textContent='沒有存成功，請檢查網路後再試。';return false}finally{busy=false}};
+twice($('lock'),()=>{const a=qs.map(q=>q.id);if(a.length<2)return;
+ /* 打亂後圍成一圈，每人收下一位的信，所以不會收到自己的 */
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ save(()=>db.doc('game/round').set({locked:true,draws:Object.fromEntries(a.map((x,i)=>[x,a[(i+1)%a.length]]))}))});
+twice($('unlock'),()=>save(()=>db.doc('game/round').set({locked:false,draws:{}})));
+$('copyall').onclick=()=>copy($('copyall'),location.origin+location.pathname+'#'+enc('XMAS2.',{q:qs,d:st.draws}));
+$('imp').onclick=async()=>{const found=[...$('f-codes').value.matchAll(/XMAS1\.([\w-]+)/g)];let n=0,bad=0;const seen=[...qs];
+ if(!found.length){$('hostmsg').textContent='找不到信件代碼，請貼上 XMAS1. 開頭的文字。';return}
+ for(const f of found){let o;try{o=dec(f[1])}catch{bad++;continue}
+  const id=String(o.id||''),{id:_,...d}=clean(id,o);
+  if(!/^[a-f0-9]{16}$/.test(id)||!d.name||!d.title||!d.lyric||seen.some(q=>q.id!==id&&same(q.name,d.name))){bad++;continue}
+  if(await save(()=>db.doc('questions/'+id).set(d))){n++;seen.push({id,...d})}else return}
+ $('f-codes').value='';$('hostmsg').textContent=`投進了 ${n} 封信`+(bad?`，有 ${bad} 封沒投進（名字重複或代碼不完整）`:'')+'。'};
+
+/* 同步 */
+const saved=host?null:ls.get('lyric-open');if(saved)try{qs=saved.q.map(x=>clean(String(x.id),x));st={locked:true,draws:saved.d}}catch{}
+render();
+if(!host&&location.hash.startsWith('#XMAS2.')){openCode(location.hash);location.hash='inbox'}
+setTimeout(()=>{settled=true;render()},10000);
+use('user').then(async u=>{owner=(await u?.isOwner())??false;render()}).catch(()=>{});
+use('assets').then(a=>{assets=a;$('clipbox').hidden=!a});
+ready.then(x=>{settled=true;render();if(!x)return;
+ const err=()=>{$('inmsg').textContent=$('hostmsg').textContent='讀取信箱時出錯，請重新整理。'};
+ x.collection('questions').onSnapshot(s=>{if(!gotQ&&!gotS&&saved){st={locked:false,draws:{}}}qs=s.docs.map(d=>clean(d.id,d.data())).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));gotQ=true;render()},err);
+ x.doc('game/round').onSnapshot(s=>{const v=s.exists?s.data():{};st={locked:!!v.locked,draws:v.draws||{}};gotS=true;render()},err)});
+}
+</script>
+</body>
+</html>
