@@ -134,13 +134,17 @@ li button{min-height:44px;padding:4px 14px}
 /* 信箱 */
 .post{position:relative;width:280px;height:520px}.post svg.box{position:absolute;left:0;bottom:0;width:280px;height:380px}
 @media(max-height:760px){.post{zoom:.78}}
-.drop{position:absolute;left:0;top:0;width:280px;height:288px;overflow:hidden}
+.drop{position:absolute;left:0;top:0;width:280px;height:244px;overflow:hidden}
 .drop .env{width:150px;margin:0 auto;filter:none;transform:translateY(300px)}
 .box{transform-origin:bottom}
-.go .drop .env{animation:post 2.4s ease-in both}.go .box{animation:gulp .5s 2.3s}
-.go .done{animation:up .5s 2.8s backwards}
-@keyframes post{0%{transform:translateY(20px) scale(1.7);opacity:0}15%{transform:translateY(30px) scale(1.7);opacity:1}40%{transform:translateY(20px) scale(1.7)}62%{transform:translateY(110px) scale(.8)}72%{transform:translateY(125px) scale(.8)}100%{transform:translateY(300px) scale(.8)}}
-@keyframes gulp{30%{transform:scale(1.08,.92)}65%{transform:scale(.96,1.05)}}
+/* 遠遠看到郵筒，鏡頭拉近投信口，信滑進去，再退回來 */
+#posting>.scene{overflow:clip}
+.cam{position:absolute;inset:0;transform-origin:140px 236px}
+.go .cam{animation:cam 5.4s both}.go .drop .env{animation:post 5.4s both}.go .box{animation:gulp .45s 3.85s}
+.go .done{animation:up .5s 5s backwards}
+@keyframes cam{0%{transform:scale(.45);animation-timing-function:ease-out}10%{transform:scale(.5);animation-timing-function:cubic-bezier(.6,0,.2,1)}34%,80%{transform:scale(2.65);animation-timing-function:cubic-bezier(.5,0,.2,1)}96%,100%{transform:none}}
+@keyframes post{0%,32%{transform:translateY(60px) rotate(-7deg) scale(.68);opacity:0;animation-timing-function:ease-out}46%{transform:translateY(145px) scale(.61);opacity:1}55%{transform:translateY(145px) scale(.61);opacity:1;animation-timing-function:cubic-bezier(.5,0,.7,1)}72%,100%{transform:translateY(230px) scale(.61);opacity:1}}
+@keyframes gulp{35%{transform:scale(1.03,.97)}70%{transform:scale(.985,1.02)}}
 @keyframes fade{from{opacity:0}}
 @keyframes fall{to{transform:translateY(300px)}}
 @keyframes bob{50%{transform:translateY(-10px) rotate(1.5deg)}}
@@ -149,22 +153,25 @@ li button{min-height:44px;padding:4px 14px}
 @keyframes goy{0%{transform:translateY(16vh) scale(.02) rotate(-20deg)}30%{transform:translateY(-22vh) scale(.12) rotate(24deg)}62%{transform:translateY(-10vh) scale(.42) rotate(-20deg)}85%{transform:translateY(3vh) scale(1.12) rotate(5deg)}100%{transform:none}}
 </style>
 <div class="sky" id="posting" role="dialog" aria-label="信投進信箱" hidden><svg class="far" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q90 20 190 80T400 60V200H0z" fill="#bcd9cd"/><path d="M0 130Q120 70 230 125T400 110V200H0z" fill="#fff"/></svg><div class="snow" aria-hidden="true"></div><div class="scene">
-<div class="post" aria-hidden="true">
-<svg class="box" viewBox="0 0 280 380"><defs><linearGradient id="pb"><stop offset="0" stop-color="#86101f"/><stop offset=".3" stop-color="#d8303f"/><stop offset=".6" stop-color="#b91f2f"/><stop offset="1" stop-color="#6f0c18"/></linearGradient><linearGradient id="pk"><stop offset="0" stop-color="#111"/><stop offset=".3" stop-color="#4a4a4a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient></defs>
-<ellipse cx="140" cy="362" rx="118" ry="16" fill="#e8f3ee"/>
-<path d="M62 326v32q78 20 156 0v-32z" fill="url(#pk)"/>
-<path d="M70 92v238q70 16 140 0V92z" fill="url(#pb)"/>
-<path d="M62 318v12q78 18 156 0v-12q-78 18-156 0z" fill="url(#pb)"/>
-<path d="M84 160v150q56 11 112 0V160" fill="none" stroke="#6f0c18" stroke-width="2"/>
-<path d="M66 100q74 18 148 0v10q-74 18-148 0z" fill="#6f0c18" opacity=".55"/>
-<path d="M54 76v22q86 22 172 0V76z" fill="url(#pb)"/><path d="M54 87q86 22 172 0" fill="none" stroke="#6f0c18" stroke-width="2"/>
-<path d="M54 78C64 40 104 24 140 24s76 16 86 54q-86 22-172 0z" fill="url(#pb)"/>
-<path d="M50 80C56 34 102 12 140 12s84 22 90 68q-10 12-22 3-14 14-32 4-18 14-36 2-20 13-38-1-18 9-32-4-12 8-20-4z" fill="#fff"/><path d="M176 20c30 10 50 32 54 60q-10 12-22 3-6 6-14 7 4-42-18-70z" fill="#dcebe5"/>
-<path d="M72 130q68 13 136 0v22q-68 13-136 0z" fill="#8f1322"/><path d="M78 136q62 11 124 0v11q-62 11-124 0z" fill="#23040a"/>
-<rect x="112" y="176" width="56" height="42" rx="3" fill="#fdf6ea"/><path d="M119 186h42M119 195h42M119 204h26" stroke="#b01f2e" stroke-width="2.5"/>
-<text x="140" y="254" text-anchor="middle" font-size="24" fill="#fff">聖誕老人收</text><circle cx="186" cy="276" r="4" fill="#ffd166"/></svg>
+<div class="post" aria-hidden="true"><div class="cam">
+<svg class="box" viewBox="0 0 280 380"><defs><linearGradient id="pb"><stop offset="0" stop-color="#a50d18"/><stop offset=".12" stop-color="#d3121f"/><stop offset=".3" stop-color="#ee2a35"/><stop offset=".72" stop-color="#dc1622"/><stop offset=".9" stop-color="#b80f1b"/><stop offset="1" stop-color="#8c0a14"/></linearGradient><linearGradient id="pk"><stop offset="0" stop-color="#15181b"/><stop offset=".3" stop-color="#454b50"/><stop offset=".75" stop-color="#23282c"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="pm" x2="0" y2="1"><stop offset="0" stop-color="#8e9498"/><stop offset=".5" stop-color="#d9dde0"/><stop offset="1" stop-color="#a4aaae"/></linearGradient></defs>
+<ellipse cx="140" cy="360" rx="116" ry="16" fill="#e8f3ee"/>
+<path d="M65 292v64q75 20 150 0v-64z" fill="url(#pk)"/><path d="M65 296q75 18 150 0" fill="none" stroke="#6b7278" stroke-width="2"/>
+<path d="M70 60v234q70 17 140 0V60z" fill="url(#pb)"/>
+<path d="M82 62v234M198 62v234" stroke="#8c0a14" stroke-width="1.5" opacity=".6"/><path d="M94 190v96M97 190v96" stroke="#ff6a70" stroke-width="1.5" opacity=".55"/>
+<path d="M70 280q70 17 140 0" fill="none" stroke="#8c0a14" stroke-width="2"/>
+<path d="M56 46H224L212 62Q140 74 68 62z" fill="#a50d18"/><path d="M64 58q76 13 152 0v8q-76 13-152 0z" fill="url(#pb)"/><path d="M70 72q70 11 140 0v5q-70 11-140 0z" fill="#8c0a14" opacity=".5"/>
+<path d="M42 35Q140 50 238 35L233 47Q140 62 47 47z" fill="#a90e19"/><path d="M48 44Q140 58 232 44" fill="none" stroke="#e8313b" stroke-width="5" stroke-dasharray="4 3"/>
+<path d="M88 6H192L238 35Q140 50 42 35z" fill="#e01b27"/><path d="M88 6L42 35Q58 38 76 40z" fill="#f4464e"/><path d="M192 6L238 35Q222 38 204 40z" fill="#b30f1b"/>
+<path d="M94 9H186L193 30Q140 36 87 30z" fill="#23292e"/><path d="M96 12H184L186 17H94z" fill="#58636b"/><path d="M120 9l-6 24M160 9l6 24" stroke="#58636b" stroke-width="1"/>
+<rect x="84" y="80" width="112" height="104" rx="4" fill="#b80f1b"/><rect x="86" y="82" width="108" height="100" rx="3" fill="#d81823"/>
+<rect x="91" y="86" width="98" height="18" fill="#16080a"/><path d="M91 86h98l-5 5H96z" fill="#4a0b12"/>
+<rect x="91" y="108" width="98" height="43" rx="2" fill="url(#pm)"/><rect x="94" y="121" width="92" height="28" rx="1.5" fill="#fbf4f3"/><rect x="99" y="112" width="82" height="7" rx="3" fill="#fff"/><path d="M99 118.500h82" stroke="#6d7479" stroke-width="1.5"/>
+<rect x="100" y="156" width="24" height="22" rx="2" fill="#15181b"/><rect x="104" y="160" width="16" height="14" rx="1" fill="#c9ced1"/><circle cx="112" cy="167" r="3.500" fill="#5b6368"/>
+<rect x="131" y="156" width="26" height="22" rx="1" fill="#eef6f7"/><circle cx="173" cy="167" r="5.500" fill="#8c0a14"/><circle cx="173" cy="167" r="4" fill="#dfe3e5"/>
+<path d="M200 98l6-1v42l-6 1z" fill="#f4f6f6"/><path d="M184 206h13v6h-13z" fill="#8c0a14"/><circle cx="184" cy="209" r="4" fill="#f4464e"/></svg>
 <div class="drop"><div class="env"><span class="inside"></span><svg class="front" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0L150 112L0 200z" fill="#f3dcc0"/><path d="M300 0L150 112L300 200z" fill="#ecd0ae"/><path d="M0 200L135 98Q150 88 165 98L300 200z" fill="#fbeada"/></svg><svg class="flap" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0H300L162 116Q150 126 138 116z" fill="#e6c39b"/><path d="M150 84c9-3 14 4 21 7s11 9 10 17 3 14-2 21-10 9-17 11-13 5-20 1-15-3-19-11-7-13-4-21 1-14 8-18 14-3 23-7z" fill="#7d0f1c"/><circle cx="150" cy="112" r="19" fill="#94182a"/><path d="M144 121v-17l14-3v16" fill="none" stroke="#f0b9bd" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="141" cy="121" rx="4" ry="3.2" fill="#f0b9bd"/><ellipse cx="155" cy="117" rx="4" ry="3.2" fill="#f0b9bd"/></svg></div></div>
-</div>
+</div></div>
 <div class="done scene" style="padding:0;min-height:0"><p class="santa" id="donemsg"></p><button id="posted">完成</button></div>
 </div></div>
 
